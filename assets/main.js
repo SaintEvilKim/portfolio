@@ -552,7 +552,7 @@ if (!calm.matches && innerHeight > 520) {
     track.classList.add('run');
     const soon = new IntersectionObserver(([e]) => { if (e.isIntersecting) { soon.disconnect(); $$('img', track).forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '1800px 0px' });
     soon.observe(box);
-    pin(box, clamp(far() / innerHeight, .8, 3), p => {
+    pin(box, clamp(far() / innerHeight * .65, .8, 2), p => {
       const x = far() * part(p, .04, .96);
       if (Math.abs(x - (box.was ?? -1)) > .5) track.scrollLeft = box.was = x;
     });
@@ -561,7 +561,7 @@ if (!calm.matches && innerHeight > 520) {
   // 4. 장비 무대: 붙잡힌 채 돌면서 다음 장비로 바뀐다
   const stage = $('#machines .stage'), sp = stageBox && spins.get(stageBox);
   if (stage && sp && pick) {
-    const links = $$('a', pick).slice(0, wide ? 8 : 6);
+    const links = $$('a', pick).slice(0, wide ? 5 : 4);
     const tag = document.createElement('p');
     tag.className = 'reel';
     tag.setAttribute('aria-hidden', 'true');

@@ -867,3 +867,15 @@ h1,h2,h3{letter-spacing:-.045em;line-height:1.24}
 .go .powers.pinned{padding-bottom:0}
 .band.b1{background:var(--amber);color:#1B1406}
 .go #machines .stage-name{overflow-wrap:normal;word-break:keep-all}
+
+/* ---------- 11차: 첫 화면 희망 분야, 휴대폰 강점 관계도의 이름 */
+.intro-go{display:block;margin-top:8px;font-weight:700;color:#FFB054}
+@media (max-width:900px){
+  .net text{display:block;font-size:21px}
+  .net .me-t{font-size:25px}
+  .net circle{r:9px}
+  .net .me{r:46px}
+  .w-people{grid-template-columns:minmax(0,1fr)}
+  .w-people .power-pic{grid-row:auto;width:100%;max-width:420px;justify-self:center}
+}
+@media (max-width:640px) and (max-height:700px){.intro-pic img{max-height:36svh}}
