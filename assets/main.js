@@ -404,7 +404,7 @@ $$('.hub,.team').forEach(hub => {
 {
   const root = document.documentElement;
   if ('IntersectionObserver' in window) {
-    const pickThese = '.head,.power,.nums li,.case,.abil li,.team li,.rules li,.made>h3,.made li,.hub li,.won,.can li,.study,.small-h,.part-h,.appr-p,.jump,.strip,.stage,.picker,.about-pic,.about-t>*,.photos .fig,.show .fig,.docs .fig,.origin .fig,.clip-row,.step,.years li,.facts>div,.contact h2,.contact li';
+    const pickThese = '.head,.power,.nums li,.case,.abil li,.team li,.rules li,.made>h3,.made li,.hub li,.won,.audit-h,.qa-n,.qa-q,.qa-a,.deal>article,.ember-t,.ember-p,.ship>h3,.ship-row,.cad-h,.can li,.study,.small-h,.part-h,.appr-p,.jump,.strip,.stage,.picker,.about-pic,.about-t>*,.photos .fig,.show .fig,.docs .fig,.origin .fig,.clip-row,.step,.years li,.facts>div,.contact h2,.contact li';
     const all = $$(pickThese).filter(el => !el.classList.contains('draw') && !el.parentElement.closest(pickThese));
     const seen = new IntersectionObserver(list => list.forEach(e => {
       if (!e.isIntersecting && e.boundingClientRect.top > 0) return; // 지나친 것은 바로 보인다
@@ -552,7 +552,7 @@ if (!calm.matches && innerHeight > 520) {
     track.classList.add('run');
     const soon = new IntersectionObserver(([e]) => { if (e.isIntersecting) { soon.disconnect(); $$('img', track).forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '1800px 0px' });
     soon.observe(box);
-    pin(box, clamp(far() / innerHeight * .65, .8, 2), p => {
+    pin(box, clamp(far() / innerHeight, .8, 3), p => {
       const x = far() * part(p, .04, .96);
       if (Math.abs(x - (box.was ?? -1)) > .5) track.scrollLeft = box.was = x;
     });
@@ -561,7 +561,7 @@ if (!calm.matches && innerHeight > 520) {
   // 4. 장비 무대: 붙잡힌 채 돌면서 다음 장비로 바뀐다
   const stage = $('#machines .stage'), sp = stageBox && spins.get(stageBox);
   if (stage && sp && pick) {
-    const links = $$('a', pick).slice(0, wide ? 5 : 4);
+    const links = $$('a', pick).slice(0, wide ? 8 : 6);
     const tag = document.createElement('p');
     tag.className = 'reel';
     tag.setAttribute('aria-hidden', 'true');
@@ -668,3 +668,84 @@ if (!calm.matches && innerHeight > 520) {
   addEventListener('resize', ask);
   frame();
 }
+
+// ---------- 출고도우미 화면 넘기기: 보이는 동안 저절로 넘어가고, 고르면 멈춘다
+$$('.deck').forEach(deck => {
+  const cards = $$('.deck-c li', deck), tabs = $$('.deck-t button', deck), n = cards.length;
+  let at = 0, seen = false, own = calm.matches, timer = 0, left = 4600, t0 = 0;
+  const lay = () => cards.forEach((c, i) => {
+    const p = (i - at + n) % n;
+    c.style.setProperty('--p', p);
+    c.classList.toggle('back', p > 0);
+    $('a', c).tabIndex = p ? -1 : 0;
+    tabs[i].setAttribute('aria-pressed', !p);
+  });
+  const go = i => {
+    if (i === at) return;
+    const old = cards[at];
+    if (!calm.matches && (i - at + n) % n === 1) { // 앞 화면이 빠져나간 뒤 맨 뒤로 들어간다
+      old.classList.add('out');
+      setTimeout(() => old.classList.remove('out'), 380);
+    }
+    at = i;
+    lay();
+  };
+  const plan = () => {
+    clearTimeout(timer);
+    const hold = deck.matches(':hover') || deck.contains(document.activeElement);
+    deck.classList.toggle('auto', !own && seen);
+    deck.classList.toggle('hold', hold);
+    if (own || !seen || hold) return;
+    t0 = performance.now();
+    timer = setTimeout(() => { left = 4600; go((at + 1) % n); plan(); }, left);
+  };
+  const pause = () => { if (timer && !deck.classList.contains('hold')) left = Math.max(300, left - (performance.now() - t0)); plan(); };
+  const choose = i => { own = true; go(i); plan(); };
+  tabs.forEach((b, i) => b.addEventListener('click', () => choose(i)));
+  cards.forEach((c, i) => c.addEventListener('click', e => { if (i !== at) { e.preventDefault(); e.stopPropagation(); choose(i); } }));
+  deck.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause(); });
+  deck.addEventListener('pointerleave', plan);
+  deck.addEventListener('focusin', pause);
+  deck.addEventListener('focusout', () => setTimeout(plan));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; left = 4600; plan(); }, { threshold: .4 }).observe($('.deck-c', deck));
+  lay();
+});
+
+// ---------- 내 CAD 영상: 화면에 들어오면 소리 없이 재생, 벗어나면 멈춤. 창은 누워 있다가 일어선다
+{
+  const win = $('.cad-win'), v = win && $('video', win), b = $('.cad-b');
+  if (v) {
+    let off = calm.matches, near = false;
+    if (innerWidth <= 640) v.poster = v.dataset.posterP;
+    v.controls = false;
+    b.hidden = false;
+    const name = () => { b.textContent = v.paused ? '영상 재생' : '영상 멈추기'; };
+    const play = () => v.play().catch(() => { v.controls = true; }); // 저절로 재생을 막은 브라우저
+    v.addEventListener('play', name);
+    v.addEventListener('pause', name);
+    b.addEventListener('click', () => { off = !v.paused; off ? v.pause() : play(); });
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (!near) v.pause(); else if (!off) play(); }, { threshold: .3 }).observe(win);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else if (near && !off) play(); });
+    name();
+    if (!calm.matches) {
+      const box = win.parentElement;
+      let busy = false;
+      const tilt = () => {
+        busy = false;
+        const r = box.getBoundingClientRect();
+        if (r.top > innerHeight * 1.3 || r.bottom < 0) return;
+        win.style.setProperty('--t', Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .62))));
+      };
+      addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(tilt); } }, { passive: true });
+      addEventListener('resize', tilt);
+      win.style.setProperty('--t', 0);
+      tilt();
+    }
+  }
+}
+
+// ---------- 감리 문답은 양쪽에서, 엠버박스 글과 발표자료도 양쪽에서 들어온다
+$$('.qa-q').forEach(e => e.style.setProperty('--x', '-130px'));
+$$('.qa-a').forEach(e => e.style.setProperty('--x', '130px'));
+$$('.ember-t').forEach(e => e.style.setProperty('--x', '-110px'));
+$$('.ember-p').forEach(e => e.style.setProperty('--x', '130px'));
